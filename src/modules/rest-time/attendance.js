@@ -196,7 +196,7 @@ export function attnPwFor(r, pwState) {
   if (ci !== null && pw.ts && pw.code !== 'UNFIT') {
     const ciEnd = ci + (attnClockInHasSeconds(r) ? 0 : 59999);
     if ((ci - pw.ts) > PREWORK_MAX_AGE_HOURS * 3600000) pw = { code: 'EXPIRED', status: pw.status, ts: pw.ts };
-    else if (pw.ts > ciEnd) pw = { code: 'TELAT_SUBMIT', status: pw.status, ts: pw.ts };
+    else if (pw.ts > ciEnd) pw = { code: 'TELAT_SUBMIT', status: 'Telat Submit', ts: pw.ts }; // status ikut diganti: UI yang belum kenal kode ini jatuh ke teks status
   }
   return { pwDate, pw };
 }
