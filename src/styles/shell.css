@@ -1,28 +1,5 @@
 .shell { display: flex; flex-direction: column; height: 100vh; }
 
-  .topnav {
-    flex-shrink: 0;
-    height: 38px;
-    background: #ffffff;
-    border-bottom: 1px solid #e2e8f0;
-    display: flex;
-    align-items: center;
-    padding: 0 10px;
-    gap: 4px;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none; /* Firefox */
-  }
-  .topnav::-webkit-scrollbar { display: none; } /* Chrome/Safari/Edge */
-  .topnav .brand {
-    font-weight: 700;
-    font-size: 10.5px;
-    color: #94a3b8;
-    letter-spacing: 0.3px;
-    padding: 0 10px 0 4px;
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
   .tab-btn {
     display: flex;
     align-items: center;
@@ -42,51 +19,15 @@
   }
   .tab-btn:hover { background: #f1f5f9; color: #1e293b; }
   .tab-btn.active { background: #e67e22; color: #fff; }
-    .topnav-spacer { flex: 1; flex-shrink: 999; min-width: 4px; }
-  .logout-btn {
-    display: flex; align-items: center; gap: 5px;
-    padding: 5px 10px; border-radius: 6px; border: 1px solid #e2e8f0;
-    background: transparent; color: #64748b; font-family: 'Inter', sans-serif;
-    font-weight: 600; font-size: 10.5px; cursor: pointer; transition: all 0.15s;
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-  .logout-btn:hover { border-color: #f87171; color: #f87171; }
 
   .frames { position: relative; flex: 1; min-height: 0; }
 
-  /* ===== Bar "Ask Odyssey" (pill gradient) — nempel di topnav, gantiin FAB mengambang ===== */
-  .odyssey-ask {
-    position: relative;
-    flex-shrink: 0; display: flex; align-items: center; gap: 8px;
-    height: 28px; padding: 0 16px 0 12px; cursor: pointer;
-    font-family: 'Inter', sans-serif; font-size: 11.5px; font-weight: 600; letter-spacing: .1px;
-    color: #1e293b; white-space: nowrap;
-    border: none; border-radius: 999px;
-    background: transparent; /* isi bening 100%, yang kelihatan cuma garis tepi */
-    transition: filter .15s, box-shadow .15s;
-  }
-  /* Garis tepi gradient: digambar lewat pseudo-element + mask, jadi bagian
-     tengahnya BENAR-BENAR transparan (bukan ketutup warna gradient). */
-  .odyssey-ask::before {
-    content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 2px;
-    background: linear-gradient(90deg, #3b82f6 0%, #4f8df0 30%, #a97fd6 62%, #e5566b 100%);
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-            mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-    pointer-events: none;
-  }
-  .odyssey-ask:hover { box-shadow: 0 0 10px rgba(137,110,220,.35); background: rgba(137,110,220,.06); }
-  .odyssey-ask.is-open { box-shadow: 0 0 12px rgba(229,86,107,.4); }
-  .odyssey-ask-logo { width: 20px; height: 20px; flex-shrink: 0; border-radius: 50%; object-fit: cover; display: block; }
-  .odyssey-ask.odyssey-hidden { display: none; }
-
   /* ===== Panel Popup Chat — muncul begitu FAB diklik (bukan di-drag) ===== */
   .odyssey-popup {
-    position: fixed; right: 12px; top: 44px; bottom: auto; z-index: 9998;
+    position: fixed; right: 12px; top: 12px; bottom: auto; z-index: 9998;
     width: 520px; height: 720px;
     min-width: 300px; min-height: 340px;
-    max-width: calc(100vw - 24px); max-height: calc(100vh - 56px);
+    max-width: calc(100vw - 24px); max-height: calc(100vh - 24px);
     background: #0b1329; border: 1px solid #1e293b; border-radius: 14px;
     box-shadow: 0 12px 40px rgba(0,0,0,.5); overflow: hidden;
     display: none; flex-direction: column;
@@ -156,7 +97,7 @@
      drag-resize popup (kalau user sempet resize popup-nya sebelum pindah ke
      tab penuh). */
   .odyssey-popup.tab-mode {
-    top: 38px; right: 0; bottom: 0; left: 0;
+    top: 0; right: 0; bottom: 0; left: 0;
     width: auto !important; height: auto !important;
     min-width: 0; min-height: 0; max-width: none; max-height: none;
     border: none; border-radius: 0; box-shadow: none;
@@ -174,7 +115,7 @@
 /* ===== Cetak: sembunyikan kerangka shell, biarkan isi modul yang aktif mengalir normal ===== */
 @media print {
   html, body, #root { height: auto !important; overflow: visible !important; }
-  .topnav, .odyssey-ask, .odyssey-popup, .toast-stack, .hamburger-btn, .sidebar-backdrop, .app-sidebar { display: none !important; }
+  .odyssey-popup, .toast-stack, .hamburger-btn, .sidebar-backdrop, .app-sidebar { display: none !important; }
   .shell, .frames, .mod-host.active, .mod-frame, .mod-scroll { position: static !important; display: block !important; overflow: visible !important; height: auto !important; transform: none !important; }
   .frames > :not(.active) { display: none !important; }
 }
