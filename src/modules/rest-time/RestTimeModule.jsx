@@ -10,6 +10,7 @@ import {
   normalizeOpsId, pad2, parseDateTime, restOvertimeKey, restOvertimeMinutes, REST_OVERTIME_MINUTES,
 } from './time.js';
 import { calculateNextState, detectDoubleScan } from './cycle.js';
+import { REST_QUOTA_ENABLED, getRestQuota } from './restQuota.js';
 import {
   calculateNextAssetState, computeStationIdleCounts, findFullSerialNumber, getActiveAssetLock, getOperatorRequiredSn, hasActiveCheckIn,
 } from './assets.js';
@@ -148,6 +149,10 @@ function RestPage({ theme }) {
     { range, timeFilter, filterBreak: filters.status, filterDept: filters.dept, search: filters.search, sortCol: sort.col, sortDir: sort.dir }, new Date())),
   // eslint-disable-next-line react-hooks/exhaustive-deps
   [moduleType, logs, master, range, timeFilter, filters.status, filters.dept, filters.search, sort, tick30]);
+  // Kuota istirahat (dipakai kartu ringkasan; blokir scan dihitung ulang langsung dari logs saat Break Out)
+  const quota = useMemo(() => (moduleType !== 'rest' || !REST_QUOTA_ENABLED ? null : getRestQuota(logs, new Date(), recentScanAt.current)),
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  [moduleType, logs, tick30]);
   const asset = useMemo(() => (moduleType !== 'asset' ? null : computeAssetMonitoring({ assetLogs, master, pdaStationMap },
     { range, timeFilter, filterBreak: filters.status, filterDept: filters.dept, filterStation: filters.station, search: filters.search }, new Date())),
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -292,6 +297,16 @@ function RestPage({ theme }) {
           return;
         }
         if (gate.unverified) showToast('⚠️ Status Pre-Work belum bisa diverifikasi (sheet loading / gagal dimuat). Check In tetap diloloskan.', 'info');
+      }
+      // KUOTA ISTIRAHAT: Break Out ditolak kalau MP yang sedang istirahat sudah mencapai batas % dari total MP aktif
+      if (REST_QUOTA_ENABLED && state.action === 'Break Out') {
+        const q = getRestQuota(s.logs, now, recentScanAt.current);
+        if (q.full) {
+          setLastSubmitted(null);
+          warn(setBlockModal, buildBlockModal('restQuota', cleanOpsId, name, q));
+          clearForm(false);
+          return;
+        }
       }
       const existing = s.logs.filter((l) => l.opsId === cleanOpsId && l.workingDate === state.logDate);
       if (existing.length > 0 && existing[existing.length - 1].breakType === state.action
@@ -576,7 +591,12 @@ function RestPage({ theme }) {
                       {[['summary.totalMasuk', '#0f766e', '#ccfbf1', 'summary.checkInSub', rest.counts.totalMasuk, 'mpTotalMasuk'], ['summary.actualRest', '#c2410c', '#ffedd5', 'summary.istirahatSub', rest.counts.actualRest, 'actualRestCount'],
                         ['summary.doneRest', '#047857', '#d1fae5', 'summary.selesaiSub', rest.counts.done, 'mpDoneRestCount'], ['summary.totalSisa', '#a16207', '#fef9c3', 'summary.belumSub', rest.counts.belum, 'mpBelumRest']].map(([title, c, bg, sub, n, id]) => (
                         <div className="center-box" key={id}><div className="box-title" style={{ color: c }}>{t(title)}</div>
-                          <div className="actual-rest" style={{ background: bg, color: c }}><div>{t(sub)}</div><div id={id} className="counter-num">{n}</div></div></div>
+                          <div className="actual-rest" style={{ background: bg, color: c }}><div>{t(sub)}</div><div id={id} className="counter-num">{n}</div></div>
+                          {id === 'actualRestCount' && quota && (
+                            <div id="restQuotaInfo" style={{ marginTop: 4, fontSize: 10.5, fontWeight: 700, textAlign: 'center', color: quota.full ? '#b91c1c' : '#64748b' }}>
+                              Kuota {quota.resting}/{quota.max}{quota.full ? ' · PENUH' : ''} <span style={{ fontWeight: 500 }}>({quota.percent}% dari {quota.total} MP)</span>
+                            </div>
+                          )}</div>
                       ))}
                     </div>
                   )}
