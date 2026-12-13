@@ -1,6 +1,7 @@
 import { Fragment, useId, useMemo } from 'react';
 import { LANGS, makeT, useI18n } from '../i18n/I18nProvider.jsx';
 import { SIDEBAR_TEXT } from '../i18n/sidebarText.js';
+import odysseyLogo from '../../assets/img/odyssey-logo.png';
 
 // Daftar modul & grup sidebar (satu tempat, dipindah dari assets/js/app-sidebar.js).
 // Kunci = key tab di ShellPage.
@@ -28,17 +29,23 @@ const LANG_OPTIONS = [
  *  module       key modul yang sedang aktif
  *  open         sidebar terbuka (mobile/overlay)
  *  openGroups   Set id grup yang terbuka (default semua tertutup)
+ *  allowedTabs  (opsional) key modul yang boleh diakses user; modul lain & grup kosongnya disembunyikan
+ *  odyssey      (opsional) { open, onToggle } -> tombol "Ask Odyssey" di atas daftar menu; null = user tak punya akses
  *  submenu      (opsional) [{ tab, icon, onClick, labelKey | text + t(i18n), id, active }]
  *               menggantikan link modul sendiri di grupnya (Outbound, Inventory Control)
  *  t            terjemah kamus modul (untuk label submenu)
  */
 export default function AppSidebar({
-  module, open, onClose, openGroups, onToggleGroup, onNavigate, onFeedback, onLogout, submenu, t: moduleT,
+  module, open, onClose, openGroups, onToggleGroup, onNavigate, onFeedback, onLogout, submenu, t: moduleT, allowedTabs, odyssey,
 }) {
   const { lang, setLang } = useI18n();
   const langId = useId(); // beberapa modul ter-mount bersamaan: id harus unik
   const st = useMemo(() => makeT(SIDEBAR_TEXT, lang), [lang]);
   const me = MODULES[module];
+  // Navigasi antar modul cuma lewat sidebar ini, jadi hak akses tab harus difilter di sini
+  const groups = useMemo(() => GROUPS
+    .map((g) => ({ ...g, modules: g.modules.filter((id) => !allowedTabs || allowedTabs.includes(id)) }))
+    .filter((g) => g.modules.length), [allowedTabs]);
 
   function submenuItem(it) {
     const label = it.labelKey ? st(it.labelKey) : (moduleT && it.i18n ? moduleT(it.i18n) : it.text);
@@ -75,7 +82,13 @@ export default function AppSidebar({
           <button type="button" onClick={onClose}>✕</button>
         </div>
         <div className="app-sidebar-body">
-          {GROUPS.map((g) => {
+          {odyssey && (
+            <button type="button" className={'app-sidebar-odyssey' + (odyssey.open ? ' is-open' : '')} onClick={odyssey.onToggle}>
+              <img src={odysseyLogo} alt="" />
+              <span>{st('odyssey.ask')}</span>
+            </button>
+          )}
+          {groups.map((g) => {
             const collapsed = !openGroups.has(g.id);
             return (
               <Fragment key={g.id}>
