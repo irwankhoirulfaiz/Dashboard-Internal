@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import ModuleLayout from '../../shared/components/ModuleLayout.jsx';
+import ModuleLayout, { useModuleUi } from '../../shared/components/ModuleLayout.jsx';
 import { useToast } from '../../shared/components/ToastProvider.jsx';
 import dict from './i18n.json';
 import { C, fMin, normShift, normStatus, pct, avg, vendorOf } from './sheet.js';
@@ -78,6 +78,7 @@ function HourlyChart({ filtered, width }) {
 
 function InboundPage() {
   const showToast = useToast();
+  const { toggleSidebar } = useModuleUi();
   const { headers, rows, error, last, loading, reload } = useInboundData();
   const [filters, setFilters] = useState(() => ({ ...EMPTY_FILTERS, ...defaultPeriod() }));
   const [exportOpen, setExportOpen] = useState(false);
@@ -129,15 +130,23 @@ function InboundPage() {
 
   return (
     <>
-      <div className="container">
-        <div className="header-bar">
-          <h2>🚚 <span>Inbound Tracking Palangka Raya DC</span></h2>
-          <div className="freshness-bar">
-            <span style={{ color: '#64748b' }}>Last: <b id="sumLast">{last}</b></span>
-            <button type="button" className="btn-reset-filter" style={{ margin: 0 }} disabled={loading} onClick={reload}>🔄 Refresh</button>
-            <button type="button" className="btn-reset-filter btn-export-pdf" style={{ margin: 0 }} onClick={openExport}>📄 Export PDF</button>
+      <header className="ibx-header">
+        <div className="ibx-left">
+          <button type="button" className="ibx-hbtn" onClick={toggleSidebar} title="Buka Menu" aria-label="Buka Menu"><i className="fa-solid fa-bars" /></button>
+          <div className="ibx-logo"><i className="fa-solid fa-truck-fast" /></div>
+          <div className="ibx-titles">
+            <h1>Inbound Tracking</h1>
+            <p>Palangka Raya DC · Early, Ontime &amp; Late Arrival</p>
           </div>
         </div>
+        <div className="ibx-right">
+          <span className="ibx-last">Last: <b id="sumLast">{last}</b></span>
+          <button type="button" className="ibx-btn" disabled={loading} onClick={reload}><i className="fa-solid fa-rotate" /> Refresh</button>
+          <button type="button" className="ibx-btn ibx-btn-accent btn-export-pdf" onClick={openExport}><i className="fa-solid fa-file-pdf" /> Export PDF</button>
+        </div>
+      </header>
+
+      <div className="container">
 
         <div className="projection-filter-bar">
           <div className="filter-item"><label>📅 Dari Tanggal (Arrival)</label><input type="date" value={filters.from} onChange={set('from')} /></div>
@@ -302,7 +311,7 @@ function InboundPage() {
 
 export default function InboundModule() {
   return (
-    <ModuleLayout moduleKey="inbound" dict={dict} className="mod-inbound">
+    <ModuleLayout moduleKey="inbound" dict={dict} className="mod-inbound" hideHamburger>
       <InboundPage />
     </ModuleLayout>
   );
