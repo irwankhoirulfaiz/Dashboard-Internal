@@ -5,10 +5,10 @@
 // Begitu ada yang Break In, slot kembali kosong dan
 // MP lain bisa scan Break Out. Break Out yang melewati kuota DITOLAK (tidak tercatat).
 import { parseDateTime } from './time.js';
-import { REST_RESET_HOURS } from './cycle.js';
 
 export const REST_QUOTA_ENABLED = true; // false = matikan pembatasan
 export const REST_MAX_PERCENT = 25;     // maksimal % MP aktif yang boleh istirahat bersamaan
+export const REST_PULANG_HOURS = 9.5;  // 9 jam 30 menit sejak Check In = dianggap sudah pulang
 export const REST_QUOTA_DEPTS = ['SOC Operator', 'EHA Operator', 'Cache Operator'];
 
 // Dept diambil dari Database Karyawan. Kosong = 'SOC Operator' (sama dengan default di modul Rest Time).
@@ -20,9 +20,8 @@ export function isQuotaDept(dept) {
 const pad = (n) => String(n).padStart(2, '0');
 const dateKey = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 
-// MP aktif = punya Check In dengan siklus yang belum Expired (umur Check In <= REST_RESET_HOURS jam, aturan siklus yang sama
-// dengan scan). MP yang sudah selesai istirahat tetap dihitung (masih bekerja). Sedang istirahat = siklus berjalannya
-// ada Break Out tapi belum Break In.
+// MP aktif = punya Check In yang umurnya (jam device - jam Check In) belum REST_PULANG_HOURS. MP yang sudah selesai istirahat
+// tetap dihitung (masih bekerja). Sedang istirahat = siklus berjalannya ada Break Out tapi belum Break In.
 // recent = cache scan lokal { opsLower: { t, type } } supaya Break Out yang baru discan tapi belum balik dari Firebase tetap terhitung.
 export function getRestQuota(logs, master = {}, now = new Date(), recent = {}, percent = REST_MAX_PERCENT) {
   const deptByOps = {};
@@ -43,7 +42,7 @@ export function getRestQuota(logs, master = {}, now = new Date(), recent = {}, p
     let ci = -1;
     for (let i = arr.length - 1; i >= 0; i--) { if (arr[i].type === 'Check In') { ci = i; break; } }
     if (ci < 0) return;
-    if ((now - arr[ci].t) / 3600000 > REST_RESET_HOURS) return; // siklus Expired -> bukan MP aktif
+    if ((now - arr[ci].t) / 3600000 >= REST_PULANG_HOURS) return; // sudah pulang -> bukan MP aktif
     total++;
     const cyc = arr.slice(ci);
     if (cyc.some((x) => x.type === 'Break Out') && !cyc.some((x) => x.type === 'Break In')) restingSet[k] = true;
