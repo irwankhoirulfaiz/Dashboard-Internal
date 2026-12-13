@@ -142,7 +142,7 @@ function InboundPage() {
         <div className="ibx-right">
           <span className="ibx-last">Last: <b id="sumLast">{last}</b></span>
           <button type="button" className="ibx-btn" disabled={loading} onClick={reload}><i className="fa-solid fa-rotate" /> Refresh</button>
-          <button type="button" className="ibx-btn ibx-btn-accent btn-export-pdf" onClick={openExport}><i className="fa-solid fa-file-pdf" /> Export PDF</button>
+          <button type="button" className="ibx-btn ibx-btn-accent" onClick={openExport}><i className="fa-solid fa-file-pdf" /> Export PDF</button>
         </div>
       </header>
 
