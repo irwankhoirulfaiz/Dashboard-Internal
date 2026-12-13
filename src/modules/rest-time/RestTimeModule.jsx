@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import ModuleLayout from '../../shared/components/ModuleLayout.jsx';
+import ModuleLayout, { useModuleUi } from '../../shared/components/ModuleLayout.jsx';
 import { useToast } from '../../shared/components/ToastProvider.jsx';
 import { useShell } from '../../shared/context/ShellContext.jsx';
 import { useAuth } from '../../auth/AuthProvider.jsx';
@@ -72,9 +72,9 @@ function TimeCell({ time, label, onSave, onRollback }) {
   );
 }
 
-function Clock() {
+function Clock({ color = 'var(--text-main)' }) {
   const { now } = useTickers();
-  return <span id="clockDisplay" style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-main)' }}>{now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ' • ' + now.toLocaleTimeString('id-ID')}</span>;
+  return <span id="clockDisplay" style={{ fontSize: 12, fontWeight: 700, color }}>{now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ' • ' + now.toLocaleTimeString('id-ID')}</span>;
 }
 
 function RestPage({ theme }) {
@@ -82,6 +82,7 @@ function RestPage({ theme }) {
   const showToast = useToast();
   const { email, canDelete } = useAuth();
   const { activeTab } = useShell();
+  const { toggleSidebar } = useModuleUi();
   const active = activeTab === 'rest-time';
   const { conn, master, pdaStationMap, logs, assetLogs, ensureRange } = useRestData();
   const { pw, pwRef, lastAttempt, refreshing, quickRefresh } = usePreWork();
@@ -466,9 +467,30 @@ function RestPage({ theme }) {
   const connClass = 'conn-status conn-' + (conn === 'online' ? 'online' : (conn === 'offline' ? 'offline' : 'connecting'));
   const connKey = conn === 'online' ? 'conn.online' : (conn === 'offline' ? 'conn.offlineReconnect' : 'conn.menghubungkan');
   const now = new Date();
+  const hdr = ({
+    rest: { icon: 'fa-hourglass-half', title: t('nav.restTime'), sub: t('header.subtitleRest') },
+    asset: { icon: 'fa-mobile-screen-button', title: t('nav.assetUsage'), sub: t('header.subtitleAsset') },
+    attn: { icon: 'fa-clipboard-check', title: 'Pre-Work by Attendance FMS', sub: 'Cek Pre-Work operator terhadap Clock In FMS' },
+    sum: { icon: 'fa-chart-line', title: 'Summary Pre-Work per Vendor', sub: 'Achievement submit Pre-Work per Agency' },
+  })[moduleType] || { icon: 'fa-hourglass-half', title: t('nav.restTime'), sub: '' };
 
   return (
     <div className="wrapper">
+      <header className="rtx-header">
+        <div className="rtx-left">
+          <button type="button" className="rtx-hbtn" onClick={toggleSidebar} title="Buka Menu" aria-label="Buka Menu"><i className="fa-solid fa-bars" /></button>
+          <div className="rtx-logo"><i className={'fa-solid ' + hdr.icon} /></div>
+          <div className="rtx-titles">
+            <h1>{hdr.title}</h1>
+            <p><b>PALANGKA RAYA DC</b> · <span id="subHeaderTitle">{hdr.sub}</span></p>
+          </div>
+        </div>
+        <div className="rtx-right">
+          <span id="connStatus" className={connClass} style={{ margin: 0 }}><span className="conn-dot" /><span id="connStatusText">{t(connKey)}</span></span>
+          <span className="rtx-clock"><Clock color="#e2e8f0" /></span>
+          {isMain && <button type="button" className="rtx-import" id="btnImportMaster" onClick={() => filePicker.current.click()}><i className="fa-solid fa-file-import" /> <span>{t('btn.importExcel')}</span></button>}
+        </div>
+      </header>
       <main className="main-content">
         <div className="module-switcher">
           <button type="button" className={'tab-btn' + (isRest ? ' active' : '')} id="tabRestBtn" onClick={() => switchModule('rest')}>⏳ <span>{t('nav.restTime')}</span></button>
@@ -476,19 +498,12 @@ function RestPage({ theme }) {
           <button type="button" className={'tab-btn' + (moduleType === 'attn' ? ' active' : '')} id="tabAttnBtn" onClick={() => switchModule('attn')}>📋 Pre-Work by Attendance FMS</button>
           <button type="button" className={'tab-btn' + (moduleType === 'sum' ? ' active' : '')} id="tabSumBtn" onClick={() => switchModule('sum')}>📈 Summary Pre-Work per Vendor</button>
           <input type="file" id="filePicker" accept=".txt,.csv,.xlsx,.xls" style={{ display: 'none' }} ref={filePicker} onChange={(e) => { const f = e.target.files[0]; e.target.value = ''; handleFileImport(f); }} />
-          {isMain && <button type="button" className="btn-success" id="btnImportMaster" onClick={() => filePicker.current.click()}>📥 <span>{t('btn.importExcel')}</span></button>}
         </div>
 
         {isMain && (
           <div className="input-panel">
             <h3>
               <span id="formTitle">{t(isRest ? 'form.titleRest' : 'form.titleAsset')}</span>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', justifyContent: 'flex-end', fontSize: 11, fontWeight: 500, color: 'var(--text-muted)' }}>
-                <span style={{ fontWeight: 700, color: '#e67e22', letterSpacing: '0.3px' }}>PALANGKA RAYA DC</span>
-                <span id="subHeaderTitle">{t(isRest ? 'header.subtitleRest' : 'header.subtitleAsset')}</span>
-                <span id="connStatus" className={connClass} style={{ margin: 0 }}><span className="conn-dot" /><span id="connStatusText">{t(connKey)}</span></span>
-                <Clock />
-              </span>
             </h3>
             <div style={{ display: 'flex', alignItems: 'flex-end', gap: 12, flexWrap: 'wrap', marginBottom: 14, paddingBottom: 14, borderBottom: '1px dashed var(--border-color)' }}>
               <div className="form-group"><label>{t('date.start')}</label><input type="date" id="filterTanggalStart" style={{ width: 150 }} value={filters.dateStart}
@@ -724,7 +739,7 @@ export default function RestTimeModule() {
   // Tema gelap dibaca dari localStorage 'global_theme' (sama seperti versi lama; tidak ada tombol toggle di halaman ini)
   const theme = (() => { try { return localStorage.getItem('global_theme') === 'dark' ? 'dark' : 'light'; } catch { return 'light'; } })();
   return (
-    <ModuleLayout moduleKey="rest-time" dict={dict} className="mod-rest-time" frameClassName="mod-rt-frame" scrollAttrs={{ 'data-theme': theme }}>
+    <ModuleLayout moduleKey="rest-time" dict={dict} className="mod-rest-time" frameClassName="mod-rt-frame" scrollAttrs={{ 'data-theme': theme }} hideHamburger>
       <RestPage theme={theme} />
     </ModuleLayout>
   );
