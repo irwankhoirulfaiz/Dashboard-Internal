@@ -182,17 +182,27 @@ export function attnClockInMs(r) {
   const d = new Date(r.date + 'T' + m[1].padStart(2, '0') + ':' + m[2] + ':' + (m[3] || '00'));
   return isNaN(d) ? null : d.getTime();
 }
-// Aturan sama dengan blocker Check In: submit lebih dari 3 jam sebelum Clock In = EXPIRED. UNFIT tetap diprioritaskan.
+// Clock In FMS kadang hanya "08:17" (tanpa detik). Kalau begitu Clock In dianggap di akhir menit itu (08:17:59),
+// supaya submit Pre-Work di menit yang sama tidak salah dibilang telat.
+export function attnClockInHasSeconds(r) { return /^\d{1,2}:\d{2}:\d{2}/.test(String(r.time || '')); }
+// Aturan: Pre-Work harus disubmit SEBELUM Clock In.
+//  - submit lebih dari 3 jam sebelum Clock In = EXPIRED
+//  - submit SETELAH Clock In (jam Submit Pre-Work > jam Clock In) = TELAT_SUBMIT
+// UNFIT tetap diprioritaskan (tidak diubah jadi Expired / Telat Submit).
 export function attnPwFor(r, pwState) {
   const pwDate = attnPwDate(r, pwState.index);
   let pw = getPreWorkStatus(pwState, r.opsId, pwDate);
   const ci = attnClockInMs(r);
-  if (ci !== null && pw.ts && pw.code !== 'UNFIT' && (ci - pw.ts) > PREWORK_MAX_AGE_HOURS * 3600000) pw = { code: 'EXPIRED', status: pw.status, ts: pw.ts };
+  if (ci !== null && pw.ts && pw.code !== 'UNFIT') {
+    const ciEnd = ci + (attnClockInHasSeconds(r) ? 0 : 59999);
+    if ((ci - pw.ts) > PREWORK_MAX_AGE_HOURS * 3600000) pw = { code: 'EXPIRED', status: pw.status, ts: pw.ts };
+    else if (pw.ts > ciEnd) pw = { code: 'TELAT_SUBMIT', status: pw.status, ts: pw.ts };
+  }
   return { pwDate, pw };
 }
 export function attnGroupOf(code) {
   if (code === 'FIT' || code === 'UNFIT' || code === 'EMPTY' || code === 'OTHER') return 'sudah';
-  return (code === 'BELUM_SUBMIT' || code === 'EXPIRED') ? 'belum' : 'na';
+  return (code === 'BELUM_SUBMIT' || code === 'EXPIRED' || code === 'TELAT_SUBMIT') ? 'belum' : 'na';
 }
 export function attnSubmitParts(ts, refDate) {
   if (!ts) return null;
@@ -208,7 +218,7 @@ export function attnSubmitText(ts) {
 }
 export function attnStatusLabel(pw) {
   switch (pw.code) {
-    case 'FIT': return 'FIT'; case 'UNFIT': return 'UNFIT'; case 'BELUM_SUBMIT': return 'Belum Submit'; case 'EXPIRED': return 'Expired';
+    case 'FIT': return 'FIT'; case 'UNFIT': return 'UNFIT'; case 'BELUM_SUBMIT': return 'Belum Submit'; case 'EXPIRED': return 'Expired'; case 'TELAT_SUBMIT': return 'Telat Submit';
     case 'EMPTY': return 'Status Kosong'; case 'OTHER': return pw.status;
     default: return 'N/A';
   }
