@@ -1,4 +1,4 @@
-// Daftar modul di topnav. Semua modul React (lazy). Odyssey (chat AI) bukan tab biasa: dirender ShellPage sebagai popup/tab penuh.
+// Daftar modul (navigasi antar modul lewat sidebar). Semua modul React (lazy). Odyssey (chat AI) bukan tab biasa: dirender ShellPage sebagai popup/tab penuh.
 import { lazy } from 'react';
 
 export const WELCOME_SHOWN_KEY = 'pr_dc_welcome_shown'; // sama dengan auth-guard.js lama
@@ -10,4 +10,3 @@ export const MODULE_TABS = [
   { key: 'outbound', label: '📦 Outbound Monitoring', component: lazy(() => import('../modules/outbound/OutboundModule.jsx')) }, // ✅ sudah React
   { key: 'inventory-control', label: '🗃️ Inventory Control', component: lazy(() => import('../modules/inventory-control/InventoryControlModule.jsx')) }, // ✅ sudah React
 ];
-
