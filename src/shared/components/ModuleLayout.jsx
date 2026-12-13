@@ -23,7 +23,7 @@ export const useModuleUi = () => useContext(ModuleUiContext);
  *  feedback   (opsional) { taggable, focusOnOpen } untuk papan saran
  */
 export default function ModuleLayout({ moduleKey, dict, className = '', frameClassName = '', scrollAttrs, submenu, hideHamburger = false, feedback, children }) {
-  const { activeTab, showTab, logout } = useShell();
+  const { activeTab, showTab, logout, allowedTabs, odysseyAllowed, odysseyOpen, toggleOdyssey } = useShell();
   const t = useT(dict);
   const active = activeTab === moduleKey;
 
@@ -69,6 +69,8 @@ export default function ModuleLayout({ moduleKey, dict, className = '', frameCla
         module={moduleKey}
         open={sidebarOpen}
         openGroups={openGroups}
+        allowedTabs={allowedTabs}
+        odyssey={odysseyAllowed ? { open: odysseyOpen, onToggle: () => { setSidebarOpen(false); toggleOdyssey(); } } : null}
         submenu={submenu && submenu.map((it) => ({ ...it, onClick: () => { setSidebarOpen(false); it.onClick(); } }))}
         t={t}
         onClose={() => setSidebarOpen(false)}
