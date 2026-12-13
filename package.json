@@ -1,0 +1,38 @@
+{
+  "name": "dashboard-palangka-raya-dc",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "build:e2e": "vite build --mode e2e --outDir dist-e2e",
+    "preview:e2e": "vite preview --outDir dist-e2e --port 4174",
+    "test:unit": "TZ=Asia/Jakarta node --experimental-test-module-mocks --test \"tests/unit/*.test.mjs\"",
+    "test:ui": "node tests/ui/odyssey-ui.mjs && node tests/ui/schedule-history-ui.mjs"
+  },
+  "dependencies": {
+    "@fortawesome/fontawesome-free": "^6.7.2",
+    "chart.js": "^4.4.7",
+    "dompurify": "^3.5.1",
+    "firebase": "^10.13.0",
+    "highlight.js": "^11.12.0",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
+    "marked": "^18.4.1",
+    "papaparse": "^5.7.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.26.2",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.1",
+    "autoprefixer": "^10.4.20",
+    "jsdom": "^31.2.0",
+    "postcss-prefix-selector": "^2.2.1",
+    "tailwindcss": "^3.4.19",
+    "vite": "^5.4.8"
+  }
+}

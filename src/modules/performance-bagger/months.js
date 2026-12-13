@@ -1,0 +1,3 @@
+// Nama bulan ikut bahasa aktif (dari i18n.js lama)
+export const MONTH_NAMES = {"id": ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agt", "Sep", "Okt", "Nov", "Des"], "en": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], "ja": ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"], "zh": ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"]};
+export const STATUS_I18N_KEY = {"Dedicated Operator": "pb.filter.statusDedicated", "DW Reguler Pria": "pb.filter.statusRegPria", "DW Reguler Wanita": "pb.filter.statusRegWanita", "DW On Call": "pb.filter.statusOnCall"};

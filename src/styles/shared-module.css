@@ -1,0 +1,204 @@
+/**
+ * assets/css/app-sidebar.css
+ * Gaya SIDEBAR UTAMA (komponen assets/js/app-sidebar.js). Aturannya diambil apa adanya dari
+ * outbound.css (sidebar Outbound = acuan); dulu disalin ke tiap modul dengan sedikit selisih.
+ * Dimuat SEBELUM CSS modul, jadi modul masih bisa menimpa kalau memang perlu.
+ */
+:root {
+  --bg-sidebar: #000000;
+  --bg-sidebar-card: #0a0a0a;
+  --border-sidebar: #262626;
+  --text-sidebar: #ffffff;
+  --text-sidebar-muted: #9ca3af;
+}
+
+.sidebar-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(2px); z-index: 150; display: none;
+  }
+
+.sidebar-backdrop.open { display: block; }
+
+.app-sidebar {
+    position: fixed; top: 0; left: 0; height: 100%; width: 300px;
+    background-color: var(--bg-sidebar); border-right: 1px solid var(--border-sidebar);
+    display: flex; flex-direction: column; justify-content: space-between;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transform: translateX(-100%); z-index: 200; box-shadow: 0 0 30px rgba(0,0,0,0.25);
+    font-family: var(--tw-sans);
+  }
+
+.app-sidebar.open { transform: translateX(0); }
+
+.app-sidebar-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 16px; background: var(--bg-sidebar-card);
+    border-bottom: 1px solid var(--border-sidebar); flex-shrink: 0;
+  }
+
+.app-sidebar-header-inner { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+.app-sidebar-icon-box {
+    width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.25);
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+  }
+
+.app-sidebar-title-group { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+
+.app-sidebar-title { color: #fff; font-weight: 700; font-size: 14px; letter-spacing: 0.3px; text-transform: uppercase; line-height: 1.3; }
+
+.app-sidebar-subtitle { color: var(--text-sidebar-muted); font-weight: 500; font-size: 12.5px; line-height: 1.3; }
+
+.app-sidebar-header button { background: transparent; border: none; color: #9ca3af; font-size: 16px; cursor: pointer; padding: 4px 8px; }
+
+.app-sidebar-header button:hover { color: #fff; }
+
+.app-sidebar-body { padding: 16px 12px; overflow-y: auto; flex-grow: 1; }
+
+.app-sidebar-group-label {
+    font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: 0.4px;
+    color: var(--text-sidebar-muted); margin: 16px 4px 9px; padding: 0 4px;
+  }
+
+.app-sidebar-group-label:first-child { margin-top: 0; }
+
+.app-sidebar-group-label.collapsible {
+    display: flex; align-items: center; justify-content: space-between;
+    cursor: pointer; user-select: none; border-radius: 6px; padding: 6px 4px;
+  }
+
+.app-sidebar-group-label.collapsible:hover { background: rgba(255,255,255,0.06); color: #d4d4d4; }
+
+.app-sidebar-group-label.collapsible .chevron { transition: transform 0.2s ease; font-size: 12px; }
+
+.app-sidebar-group-label.collapsible.collapsed .chevron { transform: rotate(-90deg); }
+
+.app-sidebar-group {
+    overflow: hidden; max-height: 500px; transition: max-height 0.25s ease;
+  }
+
+.app-sidebar-group.collapsed { max-height: 0; }
+
+.app-sidebar-link {
+    display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 7px;
+    color: var(--text-sidebar); font-weight: 600; font-size: 15px; text-decoration: none; margin-bottom: 5px;
+    cursor: pointer; border: none; width: 100%; background: transparent; text-align: left;
+    font-family: var(--tw-sans);
+  }
+
+.app-sidebar-link:hover { background: rgba(255,255,255,0.08); }
+
+.app-sidebar-link.active { background: #ffffff; color: #000000; font-weight: 700; }
+
+.app-sidebar-footer { border-top: 1px solid var(--border-sidebar); padding: 15px; }
+
+.app-sidebar-footer button {
+    display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+    padding: 11px; border: 1px solid var(--border-sidebar); background: #111111;
+    color: #ffffff; border-radius: 7px; cursor: pointer; font-weight: 600; font-size: 15px;
+    font-family: var(--tw-sans);
+  }
+
+.app-sidebar-footer button:hover { background: #1f1f1f; }
+
+.app-sidebar-lang { margin-bottom: 10px; }
+
+.app-sidebar-lang label {
+    display: block; font-size: 10.5px; font-weight: 700; letter-spacing: 0.5px;
+    color: var(--text-sidebar-muted); text-transform: uppercase; margin-bottom: 6px;
+  }
+
+.app-sidebar-lang select {
+    width: 100%; padding: 8px 10px; border-radius: 7px; border: 1px solid var(--border-sidebar);
+    background: var(--bg-sidebar-card); color: var(--text-sidebar); font-size: 13px; font-weight: 600;
+    cursor: pointer; font-family: var(--tw-sans);
+  }
+
+.app-sidebar-lang select:focus { outline: none; border-color: #f59e0b; }
+
+.app-sidebar-feedback-btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+    margin-bottom: 10px; padding: 11px; border: 1px solid rgba(245, 158, 11, 0.4);
+    background: rgba(245, 158, 11, 0.12); color: #f59e0b; border-radius: 7px; cursor: pointer;
+    font-weight: 600; font-size: 15px; font-family: var(--tw-sans);
+  }
+
+.app-sidebar-feedback-btn:hover { background: rgba(245, 158, 11, 0.22); }
+
+.hamburger-btn {
+      position: fixed; top: 16px; left: 16px; z-index: 120;
+      width: 40px; height: 40px; border-radius: 8px;
+      background: var(--bg-sidebar); color: #fff; border: 1px solid var(--border-sidebar);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      font-family: var(--tw-sans);
+    }
+    .hamburger-btn:hover { background: #171717; }
+
+.fb-board-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(2px);
+      z-index: 300; display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .fb-board-backdrop.open { display: flex; }
+    .fb-board-card {
+      width: 100%; max-width: 420px; max-height: 80vh; background: var(--bg-sidebar);
+      border: 1px solid var(--border-sidebar); border-radius: 12px; display: flex; flex-direction: column;
+      overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.4); font-family: var(--tw-sans);
+    }
+    .fb-board-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 16px; background: var(--bg-sidebar-card); border-bottom: 1px solid var(--border-sidebar); flex-shrink: 0;
+    }
+    .fb-board-header h3 { margin: 0; font-size: 15px; font-weight: 700; color: #fff; }
+    .fb-board-header button { background: transparent; border: none; color: #9ca3af; font-size: 18px; cursor: pointer; padding: 2px 6px; }
+    .fb-board-header button:hover { color: #fff; }
+    .fb-board-form { padding: 12px 16px; border-bottom: 1px solid var(--border-sidebar); flex-shrink: 0; }
+    .fb-board-form-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .fb-board-form-field { flex: 1; min-width: 0; }
+    .fb-board-form-field label {
+      display: block; font-size: 10.5px; font-weight: 700; letter-spacing: 0.3px;
+      color: var(--text-sidebar-muted); text-transform: uppercase; margin-bottom: 5px;
+    }
+    .fb-board-form-field select {
+      width: 100%; padding: 8px 10px; border-radius: 7px; border: 1px solid var(--border-sidebar);
+      background: var(--bg-sidebar-card); color: #fff; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; font-family: var(--tw-sans);
+    }
+    .fb-board-form-field select:focus { outline: none; border-color: #f59e0b; }
+    .fb-board-form-detail-label {
+      display: block; font-size: 10.5px; font-weight: 700; letter-spacing: 0.3px;
+      color: var(--text-sidebar-muted); text-transform: uppercase; margin-bottom: 5px;
+    }
+    .fb-board-form textarea {
+      width: 100%; min-height: 70px; resize: vertical; border-radius: 8px; border: 1px solid var(--border-sidebar);
+      background: var(--bg-sidebar-card); color: #fff; padding: 10px 12px; font-size: 13px; font-family: var(--tw-sans);
+    }
+    .fb-board-form textarea:focus { outline: none; border-color: #f59e0b; }
+    .fb-board-form-footer { display: flex; justify-content: flex-end; margin-top: 8px; }
+    .fb-board-submit-btn {
+      padding: 8px 18px; border: none; border-radius: 7px; background: #f59e0b; color: #000;
+      font-weight: 700; font-size: 13px; cursor: pointer; font-family: var(--tw-sans);
+    }
+    .fb-board-submit-btn:hover { background: #fbbf24; }
+    .fb-board-submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .fb-board-list { overflow-y: auto; flex-grow: 1; padding: 8px 0; }
+    .fb-board-item { padding: 10px 16px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .fb-board-item-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+    .fb-board-item-user { font-size: 11.5px; font-weight: 700; color: #f59e0b; }
+    .fb-board-item-time { font-size: 10px; color: var(--text-sidebar-muted); flex-shrink: 0; }
+    .fb-board-item-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+    .fb-board-item-tag {
+      font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px;
+      background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.35); color: #f59e0b;
+    }
+    .fb-board-item-tag.is-bug { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.35); color: #ef4444; }
+    .fb-board-item-tag.is-fitur { background: rgba(34, 197, 94, 0.14); border-color: rgba(34, 197, 94, 0.35); color: #22c55e; }
+    .fb-board-item-msg { font-size: 13px; color: #e5e5e5; line-height: 1.5; white-space: pre-wrap; word-break: break-word; margin: 0; }
+    .fb-board-empty { padding: 30px 16px; text-align: center; color: var(--text-sidebar-muted); font-size: 12.5px; }
+
+:root {
+  --tw-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol", "Noto Color Emoji";
+}
