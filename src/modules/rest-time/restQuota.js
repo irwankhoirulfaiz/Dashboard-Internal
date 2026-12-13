@@ -6,7 +6,7 @@ import { parseDateTime } from './time.js';
 import { REST_RESET_HOURS } from './cycle.js';
 
 export const REST_QUOTA_ENABLED = true; // false = matikan pembatasan
-export const REST_MAX_PERCENT = 30;     // maksimal % MP aktif yang boleh istirahat bersamaan
+export const REST_MAX_PERCENT = 25;     // maksimal % MP aktif yang boleh istirahat bersamaan
 
 const pad = (n) => String(n).padStart(2, '0');
 const dateKey = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
