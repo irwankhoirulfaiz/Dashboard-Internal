@@ -23,6 +23,10 @@ export function buildBlockModal(kind, opsId, name, r) {
     return { icon: '⏰', title: 'Check In Terlalu Awal!', main: strong('Check In Wajib di atas Jam 00.00'),
       sub: <>OpsID {who} (Shift 00.00) belum boleh Check In sebelum jam 00.00. Silakan Scan lagi setelah jam 00.00.</> };
   }
+  if (kind === 'restQuota') {
+    return { icon: '⏳', title: 'Kuota Istirahat Penuh!', main: <>Break Out ditahan. Maksimal {strong(r.percent + '%')} MP boleh istirahat bersamaan ({strong(r.max)} dari {strong(r.total)} MP aktif). Tunggu {strong('ada yang Break In')} dulu, lalu Scan lagi.</>,
+      sub: <>OpsID {who} · sedang istirahat {strong(r.resting + ' / ' + r.max)}. Scan ini belum tercatat.</> };
+  }
   if (kind === 'unknown') {
     return { icon: '🆕', title: 'Karyawan Baru', main: strong('Tolong Update Raw Staff Profile'),
       sub: <>OpsID {mono(opsId)} belum ada di Database Karyawan. Scan belum tercatat. Update Raw Staff Profile dulu, lalu Scan lagi.</> };
