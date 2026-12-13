@@ -194,3 +194,6 @@
     .ibx-btn-accent { color: #0f172a; background: #fbbf24; border-color: #fbbf24; font-weight: 800; }
     .ibx-btn-accent:hover:not(:disabled) { background: #fcd34d; }
     @media (max-width: 640px) { .ibx-titles p { display: none; } .ibx-last { display: none; } }
+
+    /* Aturan "* { font-family }" di atas menimpa font ikon Font Awesome (jadi kotak kosong): kembalikan khusus ikon di header */
+    .ibx-header i.fa-solid { font-family: "Font Awesome 6 Free" !important; font-weight: 900 !important; font-style: normal; }
