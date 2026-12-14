@@ -1,16 +1,14 @@
-// Dipindah apa adanya dari inbound-summary.js (parser & pengambil data Google Sheet "Inbound Sea & Air").
 export const SUM_SHEET_ID = '1vuJf4-_9sVpWI2WnokZxVCcOyIrnci-qQckxoabNQ8w';
 export const SUM_GID = '500696715';
 export const SUM_URL = 'https://docs.google.com/spreadsheets/d/' + SUM_SHEET_ID + '/gviz/tq?tqx=out:csv&headers=1&gid=' + SUM_GID;
 export const SUM_AUTO_REFRESH_MS = 5 * 60 * 1000;
-// Index kolom (A=0 ... AC=28)
 export const C = { date: 0, lt: 1, type: 3, route: 4, to: 5, parcel: 6, nopol: 7, driver: 8, vendor: 10, ata: 15, dateArr: 16, status: 18, durUnload: 23, durFinishUnload: 24, durFinish: 25, shift: 26 };
 const MON = { jan: 0, feb: 1, mar: 2, apr: 3, mei: 4, may: 4, jun: 5, jul: 6, agu: 7, aug: 7, sep: 8, okt: 9, oct: 9, nov: 10, des: 11, dec: 11 };
-export function pDT(s) { // "01/11/2026 04:41"
+export function pDT(s) {
   const m = /(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})/.exec(s || '');
   return m ? new Date(+m[3], +m[2] - 1, +m[1], +m[4], +m[5]) : null;
 }
-export function pD(s) { // "1-Nov-2026" / "1 November 2026"
+export function pD(s) {
   const m = /(\d{1,2})[\s-]([A-Za-z]+)[\s-](\d{4})/.exec(s || '');
   if (!m) return null;
   const mo = MON[m[2].slice(0, 3).toLowerCase()];
