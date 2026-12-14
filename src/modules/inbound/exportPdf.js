@@ -14,7 +14,6 @@ export function expFilterNote(f) {
   return parts.join(' | ');
 }
 
-// jsPDF + AutoTable dimuat saat dibutuhkan (dulu dari CDN), jadi tidak membebani load awal.
 export async function downloadExportPdf({ rows, status, vendorLabel, filters }) {
   const [{ jsPDF }, { default: autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')]);
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4', compress: true });
