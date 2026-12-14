@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Papa from 'papaparse';
 import { C, SUM_AUTO_REFRESH_MS, fetchSheetCsv } from './sheet.js';
 
-// Ambil data sheet saat mount, lalu auto-refresh tiap 5 menit (sama seperti versi lama).
 export function useInboundData() {
   const [state, setState] = useState({ headers: [], rows: [], error: '', last: '-', loading: false });
 
@@ -28,7 +27,6 @@ export function useInboundData() {
   return { ...state, reload: load };
 }
 
-// Lebar elemen (dengan debounce 200ms) buat menggambar SVG line chart. 0 kalau elemen tersembunyi.
 export function useElementWidth(ref) {
   const [w, setW] = useState(0);
   useEffect(() => {
@@ -43,9 +41,6 @@ export function useElementWidth(ref) {
   return w;
 }
 
-// ===== Freeze kolom "Date Input" s.d "Nopol" (8 kolom pertama) di tabel Data Lengkap =====
-// Dipindah dari sumFreezeCols() lama: posisi `left` tiap kolom dihitung dari lebar header sebenarnya,
-// dipasang lewat satu <style>, jadi baris yang dirender ulang otomatis ikut ter-freeze.
 const SUM_FREEZE_N = C.nopol + 1;
 
 function freezeCols(head, body) {
@@ -54,7 +49,6 @@ function freezeCols(head, body) {
   const opaque = (el, fb) => { const c = el ? getComputedStyle(el).backgroundColor : ''; return (!c || c === 'transparent' || /,\s*0\)$/.test(c)) ? fb : c; };
   const r1 = body.children[0], r2 = body.children[1];
   const hb = opaque(ths[n] || ths[ths.length - 1], '#64748b'), odd = opaque(r1 && r1.children[n], '#fff'), even = opaque(r2 && r2.children[n], '#f8fafc');
-  // border-collapse:separate supaya latar kolom beku menutup penuh (tidak ada celah 1px)
   const tbl = body.parentElement, ref = r1 && r1.children[n] ? getComputedStyle(r1.children[n]) : null;
   let dbl = '';
   if (tbl && tbl.tagName === 'TABLE') {
@@ -85,13 +79,11 @@ export function useFreezeCols(headRef, bodyRef, scrollRef, dep) {
   const timer = useRef(null);
   const run = useCallback(() => freezeCols(headRef.current, bodyRef.current), [headRef, bodyRef]);
 
-  // Setiap data tabel berubah
   useEffect(() => {
     const id = requestAnimationFrame(run);
     return () => cancelAnimationFrame(id);
   }, [dep, run]);
 
-  // Resize jendela, font selesai dimuat, atau tab modul baru terlihat (lebar kolom berubah dari 0)
   useEffect(() => {
     const later = () => { clearTimeout(timer.current); timer.current = setTimeout(run, 200); };
     window.addEventListener('resize', later);
