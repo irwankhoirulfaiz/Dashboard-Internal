@@ -1,13 +1,3 @@
-// netlify/functions/gemini-proxy.js
-// Perubahan dari versi lama:
-//  1. Urutan chain: model yang paling sering sukses (3.1 Flash Lite, jatah 500/hari) di depan.
-//  2. Ada batas waktu total (TIME_BUDGET_MS) supaya function berhenti SEBELUM di-kill Netlify
-//     (default sync function biasanya 10 detik). Kalau ke-kill, browser nerima respons
-//     aneh -> muncul "Waduh, gagal ngambil jawaban AI".
-//  3. Tiap percobaan di-log ke Netlify Functions Logs (model, level, status, durasi, error).
-//  4. 500/502/504 dari Gemini juga dianggap "coba model lain".
-//  5. Kalau semua gagal, balikin JSON { error: { message } } yang jelas + rincian per model.
-
 const GEMINI_MODEL_CHAIN = [
   "gemini-3.1-flash-lite",
   "gemini-3.5-flash-lite",
@@ -20,8 +10,6 @@ const GEMINI_MODEL_CHAIN = [
 
 const THINKING_LEVEL_LADDER = ["minimal", "low", "medium", "high"];
 
-// Sisakan ~1.5 detik dari batas 10 detik Netlify. Kalau plan lu punya timeout lebih
-// panjang, set env PROXY_TIME_BUDGET_MS (mis. 22000).
 const TIME_BUDGET_MS = parseInt(process.env.PROXY_TIME_BUDGET_MS || "8500", 10);
 
 function geminiUrlFor(model) {
@@ -227,7 +215,6 @@ exports.handler = async function (event) {
     };
   }
 
-  // Semua gagal: balikin JSON yang jelas, bukan error mentah dari model terakhir
   const last = pass.lastResult;
   const detail = attempts.map(a => a.model + ":" + a.status).join(", ");
   const reason = pass.outOfTime
