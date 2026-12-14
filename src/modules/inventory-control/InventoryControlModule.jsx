@@ -27,7 +27,7 @@ const withKeys = (map) => Object.keys(map).map((id) => Object.assign({ _key: id 
 const ymd = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 function defaultRange() {
   const end = new Date(), start = new Date();
-  start.setDate(start.getDate() - 13); // default: 14 hari terakhir
+  start.setDate(start.getDate() - 13);
   return { start: ymd(start), end: ymd(end) };
 }
 
@@ -46,18 +46,16 @@ export default function InventoryControlModule() {
   const [devisiFilter, setDevisiFilter] = useState('');
   const [range, setRange] = useState(defaultRange);
   const [bannerDismissed, setBannerDismissed] = useState(false);
-  const [assetModal, setAssetModal] = useState(null);   // { id }
-  const [masterModal, setMasterModal] = useState(null); // { id }
-  const [logModal, setLogModal] = useState(null);       // { id }
+  const [assetModal, setAssetModal] = useState(null);
+  const [masterModal, setMasterModal] = useState(null);
+  const [logModal, setLogModal] = useState(null);
   const [historyId, setHistoryId] = useState(null);
   const [confirm, confirmDialog, confirmOpen] = useConfirm(t);
   const rootRef = useRef(null);
   const savingRef = useRef({ asset: false, master: false });
 
-  // Sync Firebase (modul ini baru di-mount setelah login, jadi aman dari permission-denied)
   useEffect(() => db.subscribeAll({ onStock: setStock, onLogs: setLogsMap, onMaster: setMaster, onAudit: setAuditMap }), []);
 
-  // Shell minta buka sub menu tertentu (link lintas-modul)
   useEffect(() => {
     if (submenuReq && submenuReq.tab === 'inventory-control' && TABS.some((x) => x[0] === submenuReq.submenu)) setTab(submenuReq.submenu);
   }, [submenuReq]);
@@ -72,7 +70,6 @@ export default function InventoryControlModule() {
   const showBanner = !!banner && !bannerDismissed;
   const devisiLabel = (code) => t(code === 'EHA' ? 'inv.dash.ehaLabel' : 'inv.dash.socLabel');
 
-  // ===== Tabel Stock / Audit / Master dibuat memanjang sampai bawah area modul =====
   const fit = FIT_TABS.indexOf(tab) !== -1;
   const bannerRef = useRef(null);
   useEffect(() => {
@@ -91,9 +88,8 @@ export default function InventoryControlModule() {
     ro.observe(scroll);
     if (bannerRef.current) ro.observe(bannerRef.current);
     return () => { window.removeEventListener('resize', run); ro.disconnect(); };
-  }, [tab, showBanner, active, Object.keys(stock).length, Object.keys(master).length, canDelete]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [tab, showBanner, active, Object.keys(stock).length, Object.keys(master).length, canDelete]);
 
-  // Esc menutup modal paling atas (konfirmasi ditangani sendiri oleh useConfirm)
   useEffect(() => {
     if (!active) return undefined;
     function onKey(e) {
@@ -111,10 +107,8 @@ export default function InventoryControlModule() {
   const noAccess = (key) => showToast('🚫 ' + t(key), 'err');
   const audit_ = (module, action, name, detail) => db.logAudit(email, module, action, name, detail);
 
-  // ===== Stock =====
   function openAssetModal(id) {
     if (!canDelete) { noAccess('inv.err.noAccessEditStock'); return; }
-    // Asset baru wajib dipilih dari Master — kalau Master masih kosong, arahkan dulu ke tab Master
     if (!id && !Object.keys(master).length) { showToast(t('inv.err.masterEmpty'), 'err', 6000); setTab('assetMaster'); return; }
     setAssetModal({ id: id || '' });
   }
@@ -129,11 +123,10 @@ export default function InventoryControlModule() {
     const normNew = normalizeAssetName(name);
     const dupId = Object.keys(stock).find((k) => k !== id && normalizeAssetName(stock[k].name) === normNew);
     if (dupId) return { error: t('inv.err.assetDuplicate', { name: stock[dupId].name }) };
-    // Nama wajib ada di Master (kecuali edit data lama yang namanya tidak diubah)
     const oldNorm = id && stock[id] ? normalizeAssetName(stock[id].name) : null;
     if (!findMasterByName(master, name) && oldNorm !== normNew) return { error: t('inv.err.assetNotInMaster', { name }) };
 
-    if (savingRef.current.asset) return {}; // cegah klik Simpan 2x
+    if (savingRef.current.asset) return {};
     savingRef.current.asset = true;
     const oldData = id ? stock[id] : null;
     const payload = {
@@ -172,15 +165,14 @@ export default function InventoryControlModule() {
     const existing = {};
     Object.keys(stock).forEach((k) => { existing[normalizeAssetName(stock[k].name)] = true; });
     rows.forEach((row, idx) => {
-      // 'Asset' = judul kolom pada template yang diunduh dari tombol Bulk Template (versi lama hanya menerima 'Nama Asset' / 'Nama')
       const name = String(row['Nama Asset'] || row['Nama'] || row['Asset'] || '').trim();
       if (!name) return;
       const hit = findMasterByName(master, name);
       if (!hit) { errors.push(t('inv.err.rowNotInMaster', { row: idx + 2, name })); return; }
-      const canon = hit.name; // otomatis dikoreksi ke nama resmi Master
+      const canon = hit.name;
       const norm = normalizeAssetName(canon);
       if (existing[norm]) { errors.push(t('inv.err.rowDuplicate', { row: idx + 2, name })); return; }
-      existing[norm] = true; // sekalian cegah dobel di dalam file itu sendiri
+      existing[norm] = true;
       const category = String(row['Kategori'] || '').trim();
       const unit = String(row['Unit'] || '').trim() || 'pcs';
       const qty = Number(row['Qty']);
@@ -208,7 +200,6 @@ export default function InventoryControlModule() {
     showToast(t('inv.toast.templateDownloaded', { name: 'Import Stock SOC' }), 'ok');
   }
 
-  // ===== Master Nama Asset =====
   function openMasterModal(id) {
     if (!canDelete) { noAccess('inv.err.noAccessEditStock'); return; }
     setMasterModal({ id: id || '' });
@@ -221,7 +212,6 @@ export default function InventoryControlModule() {
     const norm = normalizeAssetName(name);
     const dupId = Object.keys(master).find((k) => k !== id && normalizeAssetName(master[k].name) === norm);
     if (dupId) return { error: t('inv.err.masterDuplicate', { name: master[dupId].name }) };
-    // Ganti nama cuma boleh kalau belum dipakai di Stock (riwayat usage menyimpan nama asset)
     const old = id ? master[id] : null;
     if (old && normalizeAssetName(old.name) !== norm && (countStockByNormName(stock)[normalizeAssetName(old.name)] || 0) > 0) {
       return { error: t('inv.err.masterInUseRename', { name: old.name }) };
@@ -270,7 +260,6 @@ export default function InventoryControlModule() {
     } catch (e) { showToast(t('inv.err.savePrefix') + e.message, 'err'); }
   }
 
-  // Satu klik: masukkan nama dari Stock (data lama) ke Master, bawa kategori & unit-nya
   async function addMasterFromStock(name) {
     if (!canDelete) { noAccess('inv.err.noAccessEditStock'); return; }
     if (findMasterByName(master, name)) return;
@@ -286,14 +275,13 @@ export default function InventoryControlModule() {
     } catch (e) { showToast(t('inv.err.savePrefix') + e.message, 'err'); }
   }
 
-  // ===== Log Activity Usage =====
   async function submitUsage(rows, dateStr0) {
     const dateStr = dateStr0 || todayStr();
     const devisi = getDevisiForEmail(email);
     const items = [];
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i];
-      if (!r.assetId && !r.qty) continue; // baris kosong dilewati
+      if (!r.assetId && !r.qty) continue;
       const qty = Number(r.qty);
       if (!r.assetId || !stock[r.assetId]) return { cls: 'err', text: t('inv.err.rowSelectAssetFirst', { row: i + 1 }) };
       if (!qty || qty <= 0) return { cls: 'err', text: t('inv.err.rowQtyMustBePositive', { row: i + 1 }) };
@@ -360,7 +348,6 @@ export default function InventoryControlModule() {
     } catch (e) { return { error: t('inv.err.savePrefix') + e.message }; }
   }
 
-  // ===== Highlight Usage =====
   function applyRange(start, end) {
     if (!start || !end) { showToast(t('inv.err.fillDateRangeFirst'), 'err'); return; }
     if (start > end) { showToast(t('inv.err.startDateAfterEnd'), 'err'); return; }
