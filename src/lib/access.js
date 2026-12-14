@@ -1,5 +1,3 @@
-// Dipindah dari auth-guard.js (isi & aturan TIDAK diubah).
-// Email yang tidak ada di ACCESS_MAP otomatis dapat akses penuh ke semua tab.
 export const ACCESS_MAP = {
   'securty-swat@spx-external.com': ['rest-time'],
   'mmpalangkarayadc@gmail.com': ['outbound'],
@@ -7,8 +5,6 @@ export const ACCESS_MAP = {
 
 export const ALL_TABS = ['rest-time', 'performance-bagger', 'inbound', 'odyssey', 'outbound', 'inventory-control'];
 
-// Boleh hapus data (tombol "Hapus"). Dipakai modul lama lewat auth-guard.js;
-// di modul React nanti dibaca dari useAuth().canDelete.
 export const DELETE_ALLOWED_EMAILS = [
   'pratama.daniel@spxexpress.com',
   'rizky.armanda@spxexpress.com',
@@ -21,7 +17,6 @@ export const DELETE_ALLOWED_EMAILS = [
   'eka.prayogi@spxexpress.com',
 ];
 
-// Nama welcome screen untuk email yang tidak ikut format firstname.lastname
 export const DISPLAY_NAME_MAP = {
   'mmpalangkarayadc@gmail.com': 'Tim MM Palangka Raya',
   'securty-swat@spx-external.com': 'Security SWAT',
