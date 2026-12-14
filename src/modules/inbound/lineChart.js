@@ -1,13 +1,10 @@
-// SVG line chart murni (tanpa library), dipindah apa adanya dari inbound-summary.js.
-// Isi SVG hanya angka & label jam hasil hitungan sendiri (bukan input user).
 export function lnNum(v, d) { return Number(v).toLocaleString('id-ID', { maximumFractionDigits: d == null ? 0 : d }); }
-export function lnNice(v) { // v = batas atas mentah; hasil = batas atas dgn 4 interval bersih
+export function lnNice(v) {
   const raw = v / 4, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p, steps = [1, 2, 2.5, 3, 4, 5, 6, 8, 10];
   for (let i = 0; i < steps.length; i++) if (f <= steps[i] + 1e-9) return steps[i] * p * 4;
   return 10 * p * 4;
 }
 
-// labels[i] = teks sumbu X, vals[i] = nilai, o = { color, W, avg, d (desimal label), tip: function(i) }
 export function lnSvg(labels, vals, o) {
   const W = o.W, H = 230, L = 50, R = 58, T = 24, B = 30, pw = W - L - R, ph = H - T - B, n = vals.length;
   const maxV = Math.max.apply(null, vals.concat([o.avg || 0, 0.0001])), top = lnNice(maxV * 1.06);
