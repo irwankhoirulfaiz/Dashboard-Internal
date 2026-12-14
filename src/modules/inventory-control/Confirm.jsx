@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-// Modal konfirmasi in-app (pengganti confirm() bawaan). Pemakaian: const [confirm, dialog, isOpen] = useConfirm();
-// lalu `if (await confirm('Yakin?', 'Ya, Hapus')) ...` dan render {dialog} di dalam wrapper modul.
 export function useConfirm(t) {
   const [state, setState] = useState(null);
   const stateRef = useRef(null);
@@ -10,7 +8,6 @@ export function useConfirm(t) {
   const confirm = useCallback((message, okLabel) => new Promise((resolve) => { setState({ message, okLabel, resolve }); }), []);
   const settle = useCallback((val) => { const s = stateRef.current; setState(null); if (s) s.resolve(val); }, []);
 
-  // Esc = batal, Enter = lanjut (ditangkap di fase capture supaya tidak ikut memicu modal di bawahnya)
   useEffect(() => {
     if (!state) return undefined;
     function onKey(e) {
