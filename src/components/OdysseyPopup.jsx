@@ -5,8 +5,6 @@ function pointerXY(e) {
   return { x: p.clientX, y: p.clientY };
 }
 
-// Isi (chat Odyssey) TIDAK PERNAH di-unmount/dipindah: yang berubah cuma class wadahnya
-// (hidden | popup | tab), supaya riwayat chat di dalamnya tidak hilang.
 export default function OdysseyPopup({ mode, children, onClose, onExpand, onRefresh }) {
   const popupRef = useRef(null);
   const startRef = useRef(null);
@@ -22,7 +20,6 @@ export default function OdysseyPopup({ mode, children, onClose, onExpand, onRefr
 
   useEffect(() => {
     if (!resizing) return undefined;
-    // Popup menempel kanan-atas, jadi handle di pojok kiri-bawah: tarik ke kiri = melebar
     const move = (e) => {
       if (e.cancelable) e.preventDefault();
       const p = pointerXY(e);
