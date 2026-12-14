@@ -1,4 +1,3 @@
-# URL lama -> shell React (bookmark lama tetap jalan)
 /index.html               /                          301
 /login.html               /login                     301
 /rest-time.html           /?tab=rest-time            301
@@ -7,5 +6,4 @@
 /outbound.html            /?tab=outbound             301
 /inventory-control.html   /?tab=inventory-control    301
 /report-agent.html        /?tab=odyssey              301
-# SPA fallback (file asli di dist tetap dilayani duluan)
 /*                        /index.html                200
