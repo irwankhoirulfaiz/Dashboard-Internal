@@ -1,8 +1,3 @@
-// netlify/functions/_gemini-chat.js
-// Dipakai seatalk-webhook.js: askGemini(question) -> string (teks biasa, bukan JSON).
-// Beda dengan gemini-proxy.js yang memaksa output JSON untuk Odyssey.
-// Dipanggil langsung dari server (bukan lewat proxy), jadi tidak ada endpoint publik baru.
-
 const MODEL_CHAIN = [
   "gemini-3.1-flash-lite",
   "gemini-3.5-flash-lite",
@@ -10,7 +5,6 @@ const MODEL_CHAIN = [
   "gemini-3.5-flash",
 ];
 
-// Sisakan margin dari batas 10 detik sync function Netlify.
 const TIME_BUDGET_MS = parseInt(process.env.PROXY_TIME_BUDGET_MS || "8500", 10);
 const MAX_QUESTION_CHARS = 1500;
 
@@ -80,7 +74,6 @@ async function askGemini(question) {
         lastError = model + ": respons kosong";
         continue;
       }
-      // 404 (model hilang), 429 (limit), 5xx (overload) -> coba model berikutnya
       lastError = model + ": HTTP " + status;
     } catch (e) {
       lastError = model + ": " + (e && e.name === "AbortError" ? "timeout" : e.message);
