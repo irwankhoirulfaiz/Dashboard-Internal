@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 
-// Dropdown yang bisa dicari (ketik untuk filter, klik/Enter untuk pilih; ↑/↓ untuk pindah). Pengganti enhanceAssetCombo().
-// options: [{ value, label }]; value: nilai terpilih ('' = belum).
 export default function ComboBox({ options, value, onChange, placeholder, noResult }) {
   const labelOf = (v) => { const o = options.find((x) => x.value === v); return o && o.value ? o.label : ''; };
   const label = labelOf(value);
@@ -46,7 +44,6 @@ export default function ComboBox({ options, value, onChange, placeholder, noResu
           } else if (e.key === 'Escape') { e.target.blur(); }
         }} />
       <div className="asset-combo-list" ref={listRef}
-        // mousedown (bukan click) + preventDefault biar input tidak keburu blur sebelum item kepilih
         onMouseDown={(e) => { e.preventDefault(); const el = e.target.closest('.asset-combo-item'); if (el) choose(el.getAttribute('data-value')); }}>
         {items.length ? items.map((o, i) => (
           <div key={o.value} data-value={o.value}
