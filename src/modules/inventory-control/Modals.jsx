@@ -2,7 +2,6 @@ import { useState } from 'react';
 import ComboBox from './ComboBox.jsx';
 import { calcSuggestedMinStock, findMasterByName, formatDateTimeShort, masterSortedNames, stockOptions } from './logic.js';
 
-// Enter = Simpan (kecuali di textarea/select/tombol) — dulu handler keydown global di dialogs-and-shortcuts.js
 const enterToSave = (save) => (e) => {
   if (e.key !== 'Enter' || e.defaultPrevented) return;
   const tag = e.target.tagName;
@@ -11,12 +10,10 @@ const enterToSave = (save) => (e) => {
   save();
 };
 
-// Modal tidak menutup saat klik di luar kotak (sama seperti versi lama): tutup lewat Batal / Esc.
 function Backdrop({ id, children }) {
   return <div className="modal-backdrop open" id={id}>{children}</div>;
 }
 
-// ===== Tambah / Edit Asset (Stock) =====
 export function AssetModal({ t, id, data, stock, master, onClose, onSave }) {
   const isEdit = !!(id && data);
   const [name, setName] = useState(isEdit ? (data.name || '') : '');
@@ -26,7 +23,6 @@ export function AssetModal({ t, id, data, stock, master, onClose, onSave }) {
   const [minStock, setMinStock] = useState(isEdit && data.minStock != null ? String(data.minStock) : '');
   const [note, setNote] = useState(isEdit ? (data.note || '') : '');
   const [msg, setMsg] = useState('');
-  // Kalau minStock yang tersimpan BEDA dari hasil 35% Qty, anggap sudah pernah di-override manual -> jangan auto-timpa
   const [touched, setTouched] = useState(isEdit && data.qty != null && data.minStock != null && Number(data.minStock) !== calcSuggestedMinStock(Number(data.qty)));
 
   const names = masterSortedNames(master);
@@ -36,7 +32,7 @@ export function AssetModal({ t, id, data, stock, master, onClose, onSave }) {
   function pickName(v) {
     setName(v);
     if (isEdit) return;
-    const m = findMasterByName(master, v); // kategori & unit ikut terisi dari Master (cuma buat asset baru)
+    const m = findMasterByName(master, v);
     if (!m) return;
     if (m.category) setCategory(m.category);
     if (m.unit) setUnit(m.unit);
@@ -74,7 +70,6 @@ export function AssetModal({ t, id, data, stock, master, onClose, onSave }) {
   );
 }
 
-// ===== Tambah / Edit Nama Asset (Master) =====
 export function MasterModal({ t, id, data, onClose, onSave }) {
   const isEdit = !!(id && data);
   const [name, setName] = useState(isEdit ? (data.name || '') : '');
@@ -102,7 +97,6 @@ export function MasterModal({ t, id, data, onClose, onSave }) {
   );
 }
 
-// ===== Edit Log Penggunaan =====
 export function EditLogModal({ t, id, log, stock, onClose, onSave }) {
   const [assetId, setAssetId] = useState(log.assetId || '');
   const [qty, setQty] = useState(log.qtyUsed != null ? String(log.qtyUsed) : '');
@@ -135,7 +129,6 @@ export function EditLogModal({ t, id, log, stock, onClose, onSave }) {
   );
 }
 
-// ===== Riwayat pemakaian per item =====
 export function ItemHistoryModal({ t, asset, hist, onClose, getDevisiLabel }) {
   const { logs, topBorrower, topCount } = hist;
   return (
