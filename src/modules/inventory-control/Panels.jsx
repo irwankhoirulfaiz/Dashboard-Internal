@@ -5,7 +5,6 @@ import { devisiOfLog, formatDateTimeShort, legacyStockNames, countStockByNormNam
 
 const rowStyleLeft = { textAlign: 'left' };
 
-// ============ SUBMENU: LOG ACTIVITY USAGE ============
 export function UsagePanel({ active, t, stock, logs, canEdit, devisiBadge, onSubmit, onEditLog, onDeleteLog, showToast }) {
   const seq = useRef(1);
   const newRow = () => ({ id: 'r' + (seq.current++), assetId: '', qty: '' });
@@ -40,7 +39,6 @@ export function UsagePanel({ active, t, stock, logs, canEdit, devisiBadge, onSub
   const filtering = !!(q || applied.start || applied.end);
   const recent = list.slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, filtering ? 500 : 100);
 
-  // Enter = Simpan Log (di kolom filter = terapkan filter), kecuali di tombol/select/textarea
   function onKeyDown(e) {
     if (e.key !== 'Enter' || e.defaultPrevented) return;
     const tag = e.target.tagName;
@@ -116,7 +114,6 @@ export function UsagePanel({ active, t, stock, logs, canEdit, devisiBadge, onSub
   );
 }
 
-// ============ SUBMENU: HIGHLIGHT USAGE ============
 export function DashboardPanel({ active, t, data, devisiFilter, onDevisiFilter, range, onApplyRange, onExportExcel, onExportPdf }) {
   const dailyCanvas = useRef(null), trendCanvas = useRef(null), dailyChart = useRef(null), trendChart = useRef(null), lowRef = useRef(null);
   const [start, setStart] = useState(range.start);
@@ -127,8 +124,6 @@ export function DashboardPanel({ active, t, data, devisiFilter, onDevisiFilter, 
     const tr = createTrendChart(trendCanvas.current, data.trend.labels, data.trend.values);
     dailyChart.current = d; trendChart.current = tr;
     return () => { d.destroy(); tr.destroy(); dailyChart.current = null; trendChart.current = null; };
-    // chart dibuat sekali; data diperbarui di efek berikut
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
     const d = dailyChart.current, tr = trendChart.current;
@@ -223,7 +218,6 @@ export function DashboardPanel({ active, t, data, devisiFilter, onDevisiFilter, 
   );
 }
 
-// ============ SUBMENU: STOCK ============
 export function StockPanel({ active, t, stock, canEdit, onAdd, onImportFile, onTemplate, onEdit, onDelete, onHistory }) {
   const fileRef = useRef(null);
   const ids = Object.keys(stock).sort((a, b) => (stock[a].name || '').localeCompare(stock[b].name || ''));
@@ -266,7 +260,6 @@ export function StockPanel({ active, t, stock, canEdit, onAdd, onImportFile, onT
   );
 }
 
-// ============ SUBMENU: MASTER NAMA ASSET ============
 export function MasterPanel({ active, t, master, stock, canEdit, onAdd, onSeed, onEdit, onDelete, onAddLegacy }) {
   const [search, setSearch] = useState('');
   const ids = Object.keys(master).sort((a, b) => (master[a].name || '').localeCompare(master[b].name || ''));
@@ -316,7 +309,6 @@ export function MasterPanel({ active, t, master, stock, canEdit, onAdd, onSeed, 
   );
 }
 
-// ============ SUBMENU: AUDIT LOG ============
 export function AuditPanel({ active, t, audit }) {
   const [q, setQ] = useState('');
   const [mod, setMod] = useState('');
