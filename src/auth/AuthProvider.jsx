@@ -6,7 +6,6 @@ import { getAllowedTabs, getCanDelete, getDisplayName } from '../lib/access.js';
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  // status: 'loading' (belum tahu) | 'in' | 'out'
   const [state, setState] = useState({ status: 'loading', user: null });
 
   useEffect(
