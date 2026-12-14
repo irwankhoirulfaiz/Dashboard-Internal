@@ -1,4 +1,3 @@
-// Tailwind khusus modul Outbound (dulu Play CDN di outbound.html). Mode gelap per-modul: kelas "dark" di wrapper .mod-outbound.
 export default {
   darkMode: ['variant', '.mod-outbound.dark &'],
   content: ['./src/modules/outbound/**/*.{js,jsx}'],
