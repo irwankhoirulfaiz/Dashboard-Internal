@@ -19,6 +19,5 @@ export const EXP_COLS = [
   { h: 'Arr-Finish', f: function (r) { return r[C.durFinish]; } }
 ];
 export const EXP_STATUS_COL = 10;
-// teks aman buat font bawaan jsPDF (helvetica = Latin-1 saja)
 export function pdfTxt(v) { const t = String(v == null ? '' : v).replace(/[^\x20-\x7E\u00A0-\u00FF]/g, '').replace(/\s+/g, ' ').trim(); return t || '-'; }
 
