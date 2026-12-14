@@ -1,9 +1,7 @@
-// Export laporan Highlight Usage ke Excel / PDF (dipindah dari reports.js; library dimuat saat dipakai).
 import { formatDateTimeShort, todayStr } from './logic.js';
 
 const stampName = () => todayStr().split('-').reverse().join('');
 
-// data = hasil computeHighlight(); t = fungsi terjemah kamus modul
 export async function exportUsageExcel(data, t) {
   const XLSX = await import('xlsx');
   const wb = XLSX.utils.book_new();
@@ -81,7 +79,6 @@ export async function exportDashboardPdf(data, t) {
   doc.save('Laporan_Inventory_SOC_' + stampName() + '.pdf');
 }
 
-// ===== Excel: template & import Stock =====
 export async function downloadStockTemplate(t, masterNames) {
   const XLSX = await import('xlsx');
   const wb = XLSX.utils.book_new();
@@ -105,7 +102,6 @@ export async function downloadStockTemplate(t, masterNames) {
   XLSX.writeFile(wb, 'Template_Import_Stock_SOC.xlsx');
 }
 
-// Baca file Excel -> { rows } (baris sebagai objek, kolom header apa adanya)
 export async function readStockExcel(file) {
   const XLSX = await import('xlsx');
   const buf = await file.arrayBuffer();
