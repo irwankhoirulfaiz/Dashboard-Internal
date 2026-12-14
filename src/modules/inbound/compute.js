@@ -1,5 +1,3 @@
-// Logika hitung Inbound (dulu bercampur dengan render string HTML di inbound-summary.js).
-// Fungsinya murni: terima baris sheet + filter, kembalikan data siap tampil.
 import { C, avg, normShift, normStatus, pDT, pMin, pNum, rowDate, vendorOf, ymd } from './sheet.js';
 
 export const EMPTY_FILTERS = { from: '', to: '', search: '', vendor: '', shift: '', type: '', status: '' };
@@ -40,7 +38,6 @@ function bounds(f) {
   };
 }
 
-// base = semua filter KECUALI status (dipakai kartu & rekap vendor biar tetap utuh); filtered = base + status
 export function applyFilter(rows, f) {
   const { from, to, q } = bounds(f);
   const base = rows.filter((r) => matches(r, f, from, to, q, false));
@@ -48,7 +45,6 @@ export function applyFilter(rows, f) {
   return { base, filtered };
 }
 
-// Dasar untuk modal export: semua filter halaman KECUALI vendor & status
 export function exportBaseRows(rows, f) {
   const { from, to, q } = bounds(f);
   return rows.filter((r) => matches(r, f, from, to, q, true));
@@ -115,7 +111,7 @@ export function computeAttention(filtered) {
     if (normStatus(r[C.status]) !== 'Late') return;
     const sta = pDT(r[12]), ata = pDT(r[C.ata]);
     let delay = sta && ata ? (ata - sta) / 60000 : null;
-    if (delay != null && (delay <= 0 || delay > 7 * 1440)) delay = null; // STA ngaco (mis. jadwal udara) -> gak dihitung
+    if (delay != null && (delay <= 0 || delay > 7 * 1440)) delay = null;
     late.push({ r, delay });
   });
   late.sort((a, b) => (b.delay == null ? -1 : b.delay) - (a.delay == null ? -1 : a.delay));
@@ -144,7 +140,6 @@ export function computeTrend(filtered) {
   };
 }
 
-// Rata-rata trip per jam ATA; baris tanpa jam ATA tidak ikut (jamnya tidak diketahui)
 export function computeHourly(filtered) {
   const hrTrip = new Array(24).fill(0), daysHr = {};
   let withDate = 0, noTime = 0;
