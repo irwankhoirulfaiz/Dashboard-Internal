@@ -4,21 +4,19 @@ import { EXP_COLS, EXP_STATUS_COL, EXP_STATUS_LABEL } from './exportMeta.js';
 import { exportBaseRows } from './compute.js';
 import { downloadExportPdf, expFilterNote, sortByDate } from './exportPdf.js';
 
-const LIM = 100; // baris yang ditampilkan di preview; PDF memuat semua
+const LIM = 100;
 
 export default function ExportModal({ open, onClose, rows, filters, showToast }) {
   const [status, setStatus] = useState('');
-  const [mode, setMode] = useState('all'); // 'all' | 'one'
+  const [mode, setMode] = useState('all');
   const [vendor, setVendor] = useState('');
   const [busy, setBusy] = useState(false);
 
-  // Saat dibuka, ikuti Status & Vendor yang sedang dipilih di halaman
   useEffect(() => {
     if (!open) return;
     setStatus(filters.status);
     setVendor(filters.vendor);
     setMode(filters.vendor ? 'one' : 'all');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   useEffect(() => {
